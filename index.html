@@ -286,10 +286,20 @@ const CONFIG = {
           <rect x="89" y="195" width="22" height="18" rx="2" fill="none" stroke="#e0b13f" stroke-width="3"/>
           <rect x="44" y="229" width="112" height="13" rx="6.5" fill="#fbf6e6" stroke="#cdbd98" stroke-width=".8"/>
           <g class="head">
+            <g class="hair-back" fill="#fbf6e6" stroke="#cdbd98" stroke-width="1">
+              <path id="hairL" d="M62,46 C48,50 40,62 44,74 C36,82 36,96 44,102 C36,110 38,124 48,128 C44,138 52,146 62,142 L100,140 L100,60 Z"/>
+              <use href="#hairL" transform="translate(200,0) scale(-1,1)"/>
+              <path d="M48,66 q-2,8 2,14 M44,90 q-2,8 2,12 M46,114 q0,8 6,12 M152,66 q2,8 -2,14 M156,90 q2,8 -2,12 M154,114 q0,8 -6,12" fill="none" stroke="#d9cba8" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
             <ellipse cx="100" cy="146" rx="37" ry="9" fill="#fbf6e6" stroke="#cdbd98" stroke-width=".8"/>
             <ellipse cx="100" cy="94" rx="41" ry="49" fill="#e8c9a8"/>
             <image id="faceImg" x="53.8" y="31.5" width="92" height="116.4" clip-path="url(#faceClip)" preserveAspectRatio="none"/>
             <ellipse cx="100" cy="94" rx="40" ry="48" fill="none" stroke="#6b4a33" stroke-width="1" opacity=".45"/>
+            <g class="hair-front" fill="#fbf6e6" stroke="#cdbd98" stroke-width="1">
+              <path id="lockL" d="M57,52 C67,56 71,64 69,74 C67,82 63,88 65,98 C57,94 53,86 55,76 C51,68 52,58 57,52 Z"/>
+              <use href="#lockL" transform="translate(200,0) scale(-1,1)"/>
+              <path d="M60,62 q4,8 1,18 M140,62 q-4,8 -1,18" fill="none" stroke="#d9cba8" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
             <g class="beard">
               <path fill-rule="evenodd" fill="#fbf6e6" stroke="#cdbd98" stroke-width="1"
                 d="M58,90 C52,104 52,118 58,130 C54,140 60,150 68,156 C68,166 78,172 86,172 C90,182 98,186 100,186 C102,186 110,182 114,172 C122,172 132,166 132,156 C140,150 146,140 142,130 C148,118 148,104 142,90
