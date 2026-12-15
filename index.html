@@ -117,11 +117,12 @@ const CONFIG = {
   /* ---------- Scene 3: pohon ---------- */
   #s3{justify-content:flex-end;padding-bottom:18px;gap:6px}
   #tree{width:min(122%,560px);height:auto;max-height:calc(100% - 110px);cursor:pointer;overflow:visible;flex:0 1 auto}
-  .greet{position:absolute;top:3.5%;font-size:clamp(34px,10.5vw,58px);line-height:.95;z-index:3;
+  .greet{position:absolute;top:3.5%;font-size:clamp(32px,9.6vw,56px);line-height:.95;z-index:3;padding:0 .12em;
+    text-shadow:0 0 6px #fbf6e6,0 0 12px #fbf6e6;
     clip-path:inset(0 100% 0 0);transition:clip-path 1.8s ease-in-out;pointer-events:none}
   .greet.left{left:5%;color:var(--red);transform:rotate(-10deg);text-align:left}
   .greet.right{right:5%;top:calc(3.5% + 40px);color:var(--teal);transform:rotate(-8deg);text-align:right;transition-delay:.9s}
-  .greet.show{clip-path:inset(-20% -10% -20% -10%)}
+  .greet.show{clip-path:inset(-60% -40% -60% -40%)}
   .bottom{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .final{opacity:0;transform:translateY(8px);transition:opacity 1s 1.6s,transform 1s 1.6s;pointer-events:none}
   .final.show{opacity:1;transform:none;pointer-events:auto}
@@ -666,7 +667,7 @@ async function startLetter(){
   show("s2");
   const id = ++runId; skip = false;
   $("#title").textContent = `Selamat Natal, ${CONFIG.namaDia}`;
-  $("#sign").innerHTML = `<small>Dengan sayang,</small><img class="ttd" src="${TTD}" alt="Tanda tangan"><span class="nama">${CONFIG.namaKamu}</span>`;
+  $("#sign").innerHTML = `<small>Dari,</small><img class="ttd" src="${TTD}" alt="Tanda tangan"><span class="nama">${CONFIG.namaKamu}</span>`;
   $("#postmark").textContent = `25 · 12 · ${CONFIG.tahun}`;
   $("#stampYear").textContent = CONFIG.tahun;
   const box = $("#msg"), card = $("#card"); box.innerHTML = "";
