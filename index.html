@@ -15,11 +15,13 @@
 const CONFIG = {
   namaDia: "Adik",                         // panggilan untuk pacar
   namaKamu: "Juno",                        // nama di bawah tanda tangan
+  sapaan: "My Baby",                       // dipakai di judul surat: "Selamat Natal, My Baby"
   pesan: [
-    "Di antara lampu-lampu Natal dan lagu yang diputar di mana-mana, ada satu hal yang paling Mamas syukuri tahun ini: Adik.",
-    "Terima kasih Adik sudah jadi tempat pulang, teman tertawa, dan alasan Mamas senyum setiap hari, bahkan di hari-hari yang berat.",
-    "Semoga Natal ini membawa damai, sukacita, dan pelukan hangat untuk Adik.",
-    "Dan semoga Natal-Natal berikutnya, kita tetap merayakannya bersama."
+    "Di antara lampu-lampu Natal dan damainya Natal, ada satu hal yang paling Mamas syukuri tahun ini, yaitu Adik.",
+    "Terima kasih Adik sudah jadi tempat pulang, teman ketawa, dan alasan Mamas senyum setiap hari, bahkan di hari-hari Mamas yang berat.",
+    "Semoga Natal tahun ini membawa damai, sukacita, dan pelukan hangat untuk Adik.",
+    "Dan semoga Natal-Natal berikutnya, kita tetap bersama.",
+    "Semoga Adik suka sama hadiahnya, xixi."
   ],
   pesanAkhir: "Mamas sayang Adik ❤️",
   tahun: "2026",
@@ -99,7 +101,7 @@ const CONFIG = {
   .stamp svg{width:26px;height:26px}
   .postmark{position:absolute;top:30px;right:52px;width:62px;height:62px;border:2px solid rgba(70,90,130,.35);border-radius:50%;
     display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(70,90,130,.55);letter-spacing:.05em;transform:rotate(-14deg)}
-  .card h2{font-size:clamp(34px,10vw,42px);line-height:1.05;color:var(--red);margin:6px 90px 16px 0}
+  .card h2{font-size:clamp(26px,7.4vw,38px);line-height:1.08;color:var(--red);margin:6px 84px 16px 0;white-space:nowrap}
   #msg p{font-size:16px;line-height:1.75;margin-bottom:12px}
   #msg p.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:2px;
     vertical-align:-2px;animation:blink .8s steps(1) infinite}
@@ -447,6 +449,38 @@ function burst(x, y, n = 60, type = "confetti"){
       s: type === "heart" ? Math.random() * 8 + 10 : Math.random() * 5 + 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .3 });
   }
 }
+/* salju / bintang kecil jatuh tiap satu kata selesai diketik */
+let fallN = 0;
+function wordFall(p){
+  const t = p.firstChild; if (!t) return;
+  const len = t.length, r = document.createRange();
+  r.setStart(t, Math.max(0, len - 2)); r.setEnd(t, len);
+  const rects = r.getClientRects(); if (!rects.length) return;
+  const b = rects[rects.length - 1], pr = paper.getBoundingClientRect();
+  const star = fallN++ % 2 === 0;
+  parts.push({ type: "fall", star, x: b.left - pr.left, y: b.top - pr.top - 4,
+    vx: (Math.random() - .5) * .5, vy: Math.random() * .4 + .5, life: 1, decay: .009,
+    c: star ? "#e0b13f" : "#7fa6c9", s: star ? Math.random() * 3 + 5 : Math.random() * 2 + 5,
+    rot: Math.random() * 6, vr: (Math.random() - .5) * .06, p: Math.random() * 6 });
+}
+function starShape(x, y, r, a){
+  fx.save(); fx.translate(x, y); fx.rotate(a); fx.beginPath();
+  for (let i = 0; i < 10; i++){
+    const rr = i % 2 ? r * .45 : r, an = i * Math.PI / 5 - Math.PI / 2;
+    fx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+  }
+  fx.closePath(); fx.fill(); fx.restore();
+}
+function flakeShape(x, y, r, a){
+  fx.save(); fx.translate(x, y); fx.rotate(a); fx.beginPath();
+  for (let i = 0; i < 6; i++){
+    fx.rotate(Math.PI / 3);
+    fx.moveTo(0, 0); fx.lineTo(0, -r);
+    fx.moveTo(0, -r * .55); fx.lineTo(-r * .28, -r * .8);
+    fx.moveTo(0, -r * .55); fx.lineTo(r * .28, -r * .8);
+  }
+  fx.stroke(); fx.restore();
+}
 function floatHeart(){
   parts.push({ type: "float", x: Math.random() * W, y: H + 20, vx: 0, vy: -(Math.random() * .8 + .8),
     life: 1, decay: .0035, c: Math.random() < .5 ? "#c8362c" : "#d86f8e", s: Math.random() * 8 + 10, rot: 0, vr: 0, p: Math.random() * 6 });
@@ -474,11 +508,15 @@ function loop(){
     p.life -= p.decay; p.rot += p.vr;
     if (p.type === "confetti"){ p.vy += .18; p.vx *= .98; }
     else if (p.type === "float"){ p.p += .03; p.vx = Math.sin(p.p) * .6; }
+    else if (p.type === "fall"){ p.p += .04; p.x += Math.sin(p.p) * .35; p.vy = Math.min(p.vy + .015, 1.4); }
     else { p.vx *= .94; p.vy *= .94; p.vy -= .03; }
     p.x += p.vx; p.y += p.vy;
     fx.globalAlpha = Math.max(p.life, 0); fx.fillStyle = p.c;
     if (p.type === "confetti"){
       fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fx.restore();
+    } else if (p.type === "fall"){
+      if (p.star){ fx.shadowColor = "rgba(240,194,74,.8)"; fx.shadowBlur = 6; starShape(p.x, p.y, p.s, p.rot); fx.shadowBlur = 0; }
+      else { fx.strokeStyle = p.c; fx.lineWidth = 1.3; fx.lineCap = "round"; flakeShape(p.x, p.y, p.s, p.rot); }
     } else if (p.type === "spark"){
       fx.beginPath(); fx.arc(p.x, p.y, p.s / 2.5, 0, 6.28); fx.fill();
     } else heart(p.x, p.y - p.s / 2, p.s);
@@ -676,7 +714,7 @@ let runId = 0, skip = false;
 async function startLetter(){
   show("s2");
   const id = ++runId; skip = false;
-  $("#title").textContent = `Selamat Natal, ${CONFIG.namaDia}`;
+  $("#title").innerHTML = `Selamat Natal,<br>${CONFIG.sapaan}`;
   $("#sign").innerHTML = `<small>Dari,</small><img class="ttd" src="${TTD}" alt="Tanda tangan"><span class="nama">${CONFIG.namaKamu}</span>`;
   $("#postmark").textContent = `25 · 12 · ${CONFIG.tahun}`;
   $("#stampYear").textContent = CONFIG.tahun;
@@ -689,6 +727,7 @@ async function startLetter(){
       if (skip) break;
       p.textContent += ch;
       card.scrollTop = card.scrollHeight;
+      if (ch === " " || p.textContent.length === para.length) wordFall(p);
       await sleep(/[.,!?:]/.test(ch) ? 260 : 34);
     }
     if (id !== runId) return;
