@@ -686,6 +686,29 @@ function show(id){ document.querySelectorAll(".scene").forEach(s => s.classList.
 })();
 
 /* ---------------- Scene 1: kado ---------------- */
+/* ---------------- Haptic (getar) ----------------
+   Android: navigator.vibrate. iPhone (iOS 18+): Safari belum punya API getar,
+   tapi menekan <input type="checkbox" switch> memicu haptic bawaan iOS. */
+const canVibrate = typeof navigator.vibrate === "function";
+let hapLabel = null;
+function hapOnce(){
+  if (canVibrate){ navigator.vibrate(14); return; }
+  if (!hapLabel){
+    hapLabel = document.createElement("label");
+    hapLabel.setAttribute("aria-hidden", "true"); hapLabel.style.display = "none";
+    const inp = document.createElement("input"); inp.type = "checkbox"; inp.setAttribute("switch", "");
+    hapLabel.appendChild(inp); document.body.appendChild(hapLabel);
+  }
+  hapLabel.click();
+}
+function haptic(n = 1, gap = 110){
+  if (canVibrate && n > 1){
+    const pat = []; for (let i = 0; i < n; i++){ pat.push(14); if (i < n - 1) pat.push(gap - 14); }
+    navigator.vibrate(pat); return;
+  }
+  for (let i = 0; i < n; i++) i ? setTimeout(hapOnce, i * gap) : hapOnce();
+}
+
 const gift = $("#gift"), hint = $("#hint");
 const hints = ["", "Hmm, coba lagi… 🤔", "Sedikit lagi! 🤭"];
 let taps = 0, opened = false;
@@ -699,10 +722,12 @@ gift.addEventListener("click", () => {
     gift.classList.add(taps === 1 ? "shake1" : "shake2");
     hint.textContent = hints[taps];
     bell(taps === 1 ? N.G : N.B, 0, .8);
+    haptic(taps);
     return;
   }
   opened = true;
   gift.classList.add("open"); hint.style.opacity = 0;
+  haptic(3, 90);
   const [x, y] = center(gift);
   burst(x, y - 40, 90, "confetti"); burst(x, y - 40, 30, "spark");
   [N.D, N.G, N.B, N.D * 2].forEach((f, i) => bell(f, i * .12, 1.4));
@@ -750,6 +775,7 @@ const tree = $("#tree");
 tree.addEventListener("click", () => {
   initAudio();
   tree.classList.remove("bump"); void tree.getBoundingClientRect(); tree.classList.add("bump");
+  if (!done) haptic(document.querySelectorAll(".bulb:not(.on)").length <= 2 ? 3 : 1, 90);
   if (done) return;
   const off = [...document.querySelectorAll(".bulb:not(.on)")].sort(() => Math.random() - .5).slice(0, 2);
   off.forEach((b, i) => {
@@ -774,6 +800,7 @@ $("#santa").addEventListener("click", e => {
   e.stopPropagation();
   const s = $("#santa"); s.classList.remove("jump"); void s.getBoundingClientRect(); s.classList.add("jump");
   setTimeout(() => s.classList.remove("jump"), 650);
+  haptic(2, 120);
   hoho(); bell(N.G, 0, .5, .12); bell(N.B, .15, .5, .12); bell(N.D * 2, .3, .8, .12);
   const [x, y] = center(s); burst(x, y - 30, 12, "spark");
 });
